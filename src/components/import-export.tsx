@@ -508,8 +508,10 @@ function TemporaryComponent({ devices }: { devices: string }) {
         />
         <Button
           variant={
-            status === "success" || status === "copied"
+            status === "copied"
               ? "success"
+              : status === "success"
+              ? "default"
               : status === "error"
               ? "default"
               : "secondary"

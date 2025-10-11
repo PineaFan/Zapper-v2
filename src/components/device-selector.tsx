@@ -15,7 +15,7 @@ import { Label } from "./ui/label";
 import { Badge } from "./ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Switch } from "./ui/switch";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "./ui/button";
 import { ChangeIcon } from "./change-icon";
 
@@ -44,6 +44,23 @@ export function DeviceCard({
   const [disabledUsers, setDisabledUsers] = useState<Set<string>>(new Set());
   const [isolateChannel, setIsolatedChannel] = useState<string | null>(null);
   const [isolatedUser, setIsolatedUser] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    if (mounted) return;
+    // Update all toggles to match selectedDevices
+    const newToggleStates: Record<string, boolean> = {};
+    Object.values(config.connections).forEach((user) => {
+      user.devices.forEach((device) => {
+        newToggleStates[device.id] = selectedDevices.has(device.id);
+      });
+    });
+    setToggleStates(newToggleStates);
+  }, [selectedDevices, config.connections, mounted]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const users = Object.values(config.connections);
 
@@ -110,7 +127,7 @@ export function DeviceCard({
   const isDeviceEffectivelyEnabled = (deviceKey: string, userId: string) => {
     if (isolateChannel) {
       // Only enable the device whose key matches the isolated channel's key
-      return deviceKey === `${userId}-${isolateChannel}`;
+      return deviceKey === isolateChannel;
     }
     if (isolatedUser && isolatedUser !== userId) {
       return false;

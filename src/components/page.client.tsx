@@ -160,6 +160,10 @@ export function ControlPanel() {
     "user-config",
     createDefaultConfig()
   );
+  const [selectedChannels, setSelectedChannels] = useLocalStorage<string[]>(
+    "selected-channels",
+    []
+  );
 
   const [config, setConfig] = useState<Config | null>(null);
 
@@ -187,6 +191,9 @@ export function ControlPanel() {
   useEffect(() => {
     if (mounted) return;
     if (!configStorage || config !== null) return;
+
+    // Set the selected devices from storage
+    setSelectedDevices(new Set(selectedChannels) || new Set());
 
     const migratedConfig =
       configStorage.version === 2
@@ -220,13 +227,27 @@ export function ControlPanel() {
     }
 
     setMounted(true);
-  }, [configStorage, config, setConfigStorage, importCode, mounted, router]);
+  }, [
+    configStorage,
+    config,
+    setConfigStorage,
+    importCode,
+    mounted,
+    router,
+    selectedChannels,
+  ]);
 
   // Sync config changes to storage
   useEffect(() => {
     if (!mounted || !config || isEqual(config, configStorage)) return;
     setConfigStorage(config);
   }, [config, mounted, setConfigStorage, configStorage]);
+
+  // Sync selected devices to storage
+  useEffect(() => {
+    if (!mounted) return;
+    setSelectedChannels(Array.from(selectedDevices));
+  }, [selectedDevices, setSelectedChannels, mounted]);
 
   if (!mounted || !config) return <Skeleton className="h-screen w-screen" />;
 
